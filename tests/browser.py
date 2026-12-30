@@ -24,7 +24,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     chrome.storage={local:{get:async defaults=>defaults},onChanged:{addListener(){}}};
     chrome.runtime=chrome.runtime||{sendMessage:async message=>message.lookup?[{title:'Reference',pageid:42,snippet:'Related article'}]:null};''')
     page.goto(f'http://127.0.0.1:{server.server_port}/')
-    for script in ['evidence.js','automatic.js','lens.js']:
+    for script in ['evidence.js','automatic.js','language.js','lens.js']:
         page.add_script_tag(path=str(ext/script))
     def read(tab):
         c = ctx.new_cdp_session(tab)
@@ -59,7 +59,7 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
         if (m.auto) {requests.push(m.excerpt);return {provider:'Codex',text:'unverified'};}
       };
     }""")
-    for script in ['evidence.js','automatic.js','lens.js']:
+    for script in ['evidence.js','automatic.js','language.js','lens.js']:
         page.add_script_tag(path=str(ext/script))
     page.locator('p').hover()
     page.wait_for_function('requests.length===1',timeout=4000)

@@ -6,10 +6,18 @@ header{font: bold 21px Georgia;letter-spacing:4px}
 label{margin:18px 0 10px;padding:12px;background:#e3eee7;border-radius:9px;font-weight:600}
 input{accent-color:#175147;width:18px;height:18px}
 p{margin:9px 0}summary{cursor:pointer;font-weight:bold}details{padding-top:12px;border-top:1px solid #ccc;font-size:13px}
+#privacy{margin:12px 0;overflow-wrap:anywhere} #privacy button{background:#164b42;color:white;border:0;border-radius:7px;padding:9px;margin:4px 0;cursor:pointer} #privacy article{padding:9px 0;border-top:1px solid #d9ddd4} #privacy a{color:#116357} #privacy small{display:block;font-size:12px}
 </style>
 <header><img src="seal.png" width="36" alt="">PUBLIUS</header>
 <p><a href="review.html" target="_blank" rel="noopener">AI connections &amp; review ↗</a></p>
 <label><input type="checkbox" disabled> Enable PUBLIUS</label>
+<label><input id="psychology" type="checkbox" disabled> Explain persuasive wording</label>
+<details id="privacy"><summary>Cookies &amp; other hosts</summary>
+<p id="site"></p><div id="activity"></div>
+<p>Chrome gives cookie access to this extension, including values. PUBLIUS uses only metadata here. No cookies are sent to AI.</p>
+<button id="inspect" disabled>Inspect cookies for this site</button> <button id="forget" hidden>Revoke cookie access</button>
+<p id="count" role="status"></p><div id="cookies"></div>
+</details>
 <label><input id="guide" type="checkbox" disabled> Show animated reading guide</label>
 <p>Pause over a passage or image. Move onto the <b>P</b> seal or press <b>Option + Shift + P</b> to hold the evidence open. Press Esc to dismiss.</p>
 <p>Hover stays local unless you enable automatic review below.</p>
@@ -23,3 +31,4 @@ p{margin:9px 0}summary{cursor:pointer;font-weight:bold}details{padding-top:12px;
 <p>Bear no false witness (Exodus 20:16). Apply the same measure to ourselves and others (Matthew 7:1–5). Examine competing interests (Madison, Federalist No. 10).</p>
 <p>These principles guide our method. We distinguish publisher statements from independent evidence and leave unresolved questions open.</p></details>
 <script src="popup.js"></script>
+<script src="privacy.js"></script>

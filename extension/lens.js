@@ -23,7 +23,7 @@
     article{border-top:1px solid #d8dfd9;margin-top:10px;padding-top:6px}
   `;
   root.append(css);
-  let enabled = false, target, timer, pinned, last, original;
+  let psychology=false, enabled = false, target, timer, pinned, last, original;
   function node(tag, text, parent=root) {
     const n = document.createElement(tag);
     n.textContent = text;
@@ -95,6 +95,17 @@
     const line = t => node('p',t,card);
     insight=node('div','',card);
     displayReview();
+    if (psychology) {
+      const cues=languageClues(d.text);
+      if (cues.length) {
+        label('How the wording works');
+        for (const cue of cues) {
+          node('strong',cue.label+' · “'+cue.quote+'”',card);
+          line(cue.question);
+        }
+        node('small','These phrases can also appear in quotations, warnings or satire. They do not establish intent or accuracy.',card);
+      }
+    }
     label('Page origin');
     line(location.hostname);
     if (d.author || d.date) line('Page lists '+[d.author.slice(0,90),d.date.slice(0,32)].filter(Boolean).join(' · '));
@@ -196,10 +207,12 @@
   document.addEventListener('pointerdown',e=>{if(e.target!==host) close()},true);
   window.addEventListener('scroll',()=>{if(!pinned) close()},{passive:true});
   chrome.storage.onChanged.addListener(changes=>{
+    if (changes.psychology) { psychology=!!changes.psychology.newValue; close(); }
     if (changes.enabled) { enabled = changes.enabled.newValue; close(); }
   });
-  chrome.storage.local.get({enabled:true}).then(async settings=>{
+  chrome.storage.local.get({enabled:true,psychology:false}).then(async settings=>{
     enabled = settings.enabled;
+    psychology = settings.psychology;
     if (!enabled || window !== top) return;
     const item = await chrome.runtime.sendMessage({check:true});
     if (!item) return;

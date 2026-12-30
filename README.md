@@ -45,3 +45,15 @@ Run node tests/host.mjs for native framing and simulated Mac registration, node 
 ## Optional reading guide
 
 Enable Show animated reading guide in the popup. Click the guide to switch corners. He hides in fullscreen, respects reduced motion and never sends pointer positions off-device.
+
+## Privacy and persuasion in 0.4
+
+Open **Cookies & other hosts** in the toolbar popup. The top document’s Resource Timing buffer shows counts per other hostname on demand. The snapshot excludes paths, queries and payloads. Entries can be cached, belong to the same organization, or be missing because the buffer filled or was cleared. Counts do not establish ownership, data transfer volume, surveillance or benefit.
+
+**Inspect cookies for this site** requests optional Chrome cookies permission and a site host grant. Chrome provides entire matching cookie objects, including values and HttpOnly cookies. PUBLIUS uses only names, domains, expiry and flags in the extension popup. It neither persists those results nor passes them to models. Permission persists until revoked. Subsequent panel openings can read matching cookies with existing permissions. Revoke cookie access removes the cookies permission globally. It does not clear cookies or all past host grants. Manage site permissions in Chrome. Cookie access is a separate user action from hover review.
+
+This is a snapshot of cookies matching the current URL and browser store. Partitioned cookies, other paths and embedded services may be absent. A cookie may predate this visit. The explanation list uses common conventions, including Meta, Google Analytics and Cloudflare, with documentation links. Names may be reused. No cookie proves a particular use. Server-side processing, device fingerprinting and other storage require different evidence.
+
+**Explain persuasive wording** is off by default. Hover over a passage and open the P seal to see matching English phrases and questions about fear, uncertainty, doubt, urgency, social proof, scarcity or forced choices. The rules run locally on the hover excerpt, independently of automatic AI settings. Quotation, satire, legitimate warnings and other context matter. There is no intent detector. These prompts do not cover sound, body language or editing.
+
+Run python tests/privacy.py for the browser fixture with simulated extension permissions and cookie objects. Real Chrome permission prompts and site behavior still require installed testing.
