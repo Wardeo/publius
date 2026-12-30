@@ -1,0 +1,23 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ef;color:#153b36;font:16px/1.5 system-ui}
+header,main{max-width:1000px;padding:24px;margin:auto}
+header{display:flex;align-items:center;gap:14px;font:700 20px Georgia;letter-spacing:4px;border-bottom:1px solid #ced9d0}
+header span{margin-left:auto;font:14px system-ui;letter-spacing:0}
+h1{font:normal clamp(32px,5vw,50px) Georgia;margin:18px 0 0;letter-spacing:-1px}
+p{color:#4c625d;margin:10px 0 18px}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:20px;margin:26px 0 20px}
+section{background:#fffefa;border:1px solid #d8ded6;padding:24px;border-radius:16px;min-width:0}
+section p,details{font-size:14px}
+label{display:block;font-weight:650}
+em{font:13px system-ui;color:#536863}
+select,textarea,button{font:inherit;color:inherit;width:100%;background:white;border:1px solid #b4c4ba;border-radius:9px;padding:12px;margin:8px 0 16px}
+textarea{resize:vertical;display:block}
+button,summary{cursor:pointer}
+button{background:#10493f;color:white;font-weight:600}
+button:disabled{opacity:.58;cursor:wait}
+.secondary{background:#e6f1e9;color:#154439}
+details{border-top:1px solid #dee5df;padding:13px 0}
+code,pre{white-space:pre-wrap;overflow-wrap:anywhere}
+pre{font:inherit}
+#status{margin:0;color:#165d4d}
+@media(max-width:750px){.grid{grid-template-columns:1fr}header,main{padding:15px}}

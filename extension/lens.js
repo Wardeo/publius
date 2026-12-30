@@ -42,7 +42,26 @@
     a.rel = 'noopener noreferrer';
     return a;
   }
+  let insight;
+  function displayReview() {
+    const result = automatic.result(target);
+    if (!result || !target) return;
+    const seal=root.querySelector('.seal');
+    if (seal) seal.textContent='P•';
+    if (!insight) return;
+    insight.replaceChildren();
+    node('b',result.error ? 'Automatic review' : result.provider+' · unverified analysis',insight);
+    if (result.source) link(insight,'Related excerpt · '+result.source.title,'https://en.wikipedia.org/?curid='+Number(result.source.pageid));
+    if (result.stamp) node('small',result.stamp,insight);
+    node('p',result.excerpt,insight);
+    node('p',result.error || result.text,insight);
+    const box=host.getBoundingClientRect();
+    place(box.left,box.top);
+  }
+  document.addEventListener('publius-review-ready',displayReview);
   function close() {
+    automatic.cancel();
+    insight=null;
     clearTimeout(timer);
     if (target && original) {
       for (const [key,value,priority] of original) {
@@ -74,6 +93,8 @@
     const card = panel(x,y);
     const label = t => node('b',t,card);
     const line = t => node('p',t,card);
+    insight=node('div','',card);
+    displayReview();
     label('Page origin');
     line(location.hostname);
     if (d.author || d.date) line('Page lists '+[d.author.slice(0,90),d.date.slice(0,32)].filter(Boolean).join(' · '));
@@ -101,6 +122,8 @@
     if (d.media) link(card,'Inspect a file in Content Credentials ↗','https://contentcredentials.org/verify');
     if (d.text) {
       label('Investigate');
+      button(card,'Review with AI ↗',() => chrome.runtime.sendMessage({review:d.text}));
+      node('small','Preview and edit in a separate extension tab before sharing.',card);
       const input = node('input','',card);
       input.value = d.text.slice(0,160);
       input.maxLength = 160;
@@ -137,11 +160,13 @@
   }
   function focus(el,x,y) {
     target = el;
+    automatic.dwell(el);
     original = ['outline','outline-offset'].map(k=>[k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);
     el.style.setProperty('outline','2px solid #168572','important');
     el.style.setProperty('outline-offset','3px','important');
     const seal = button(root,'P',()=>show(x,y));
     seal.className = 'seal';
+    displayReview();
     seal.ariaLabel = 'Inspect with PUBLIUS';
     seal.onmouseenter = () => show(x,y);
     place(x+40>innerWidth ? x-43 : x+8,y-15);
@@ -149,6 +174,7 @@
   document.addEventListener('pointermove',e=>{
     if (!enabled || pinned || e.pointerType === "touch" || !e.isTrusted || e.target===host || e.buttons) return;
     let el = e.target.closest?.('img,video,audio,canvas,svg,p,li,blockquote,figcaption,h1,h2,h3,h4,h5,h6,td,pre,a,span,div');
+    if (el?.closest('.ytp-caption-window-container')) el=el.closest('.html5-video-player')?.querySelector('video') || el;
     if (el?.matches("span,a")) el = el.closest("p,li,blockquote,figcaption,h1,h2,h3,td") || el;
     if (!el || el.isContentEditable || el.closest('form,input,textarea,button,[role=textbox],[contenteditable]') ||
         (!el.matches('img,video,audio,canvas,svg') && (el.childElementCount>24 || el.textContent.length>5000 || !clean(el.textContent)))) {

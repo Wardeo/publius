@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review a claim · PUBLIUS</title>
+<link rel="stylesheet" href="review.css">
+<header><img src="seal.png" width="36" alt=""> PUBLIUS <span>Evidence review</span></header>
+<main>
+<h1>What does the evidence say?</h1>
+<p>Review what you’re sharing. PUBLIUS adds instructions, but no page URL, browsing history or account details.</p>
+<div class="grid">
+<section>
+<label for="claim">Passage to examine</label>
+<textarea id="claim" maxlength="1200" rows="5" placeholder="Paste a specific claim or open a passage from the hover card."></textarea>
+<label for="evidence">Evidence to compare <em>Optional</em></label>
+<textarea id="evidence" maxlength="3500" rows="6" placeholder="Paste a source excerpt. Include the source name and date if you know them."></textarea>
+<p>Neither model browses for sources here. Without an excerpt, expect a research plan.</p>
+</section>
+<section>
+<label for="provider">Where to review</label>
+<select id="provider">
+<option value="nano">On this device · Gemini Nano</option>
+<option value="codex">ChatGPT plan · Codex CLI</option>
+<option value="copilot">GitHub Copilot plan</option>
+<option value="manual">Copy for Claude or another app</option>
+</select>
+<p id="notice"></p>
+<details id="setup"><summary>Set up local connections</summary>
+<p>Install Node.js 24 and the Codex or Copilot CLI. For Copilot run <code>copilot login</code>. For Codex run <code>codex login</code> with ChatGPT. From the extracted PUBLIUS source folder run the following commands for Chrome or add <code>--chromium</code> for Chromium.</p>
+<code id="install"></code>
+<p>Only grant native messaging permission if you installed the local helper yourself.</p>
+<button id="check" class="secondary">Check local connection</button>
+</details>
+<details><summary>Preview instructions and text</summary><pre id="preview"></pre></details>
+<button id="run">Review on device</button>
+<p role="status" id="status"></p>
+</section>
+</div>
+<section id="frames" hidden><label>Three samples · local only</label><div id="shots"></div><button id="describe">Compare frames with Gemini Nano</button><pre id="visual"></pre></section>
+<section id="result" hidden><label id="source"></label><pre id="output"></pre>
+<p>Check quoted words in the source. A model can misread evidence or invent details. Agreement across models does not establish independent corroboration.</p></section>
+</main>
+<script src="review.js"></script>
+</html>

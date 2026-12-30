@@ -8,7 +8,17 @@ Inspect a passage while you read. PUBLIUS keeps the page in view, names the avai
 2. Choose **Load unpacked** and select the **extension** directory containing manifest.json. Refresh any tabs already open.
 3. Pause over text or media for about half a second. Move onto the P seal or press Alt + Shift + P. Press Escape or click outside to dismiss. The toolbar popup pauses inspection across tabs.
 
-No build, API key, account or paid service is required.
+The basic extension requires no build, key or account. For automatic AI review, follow [Mac setup](MAC.md). Chrome on macOS uses Option + Shift + P.
+
+## Automatic review on sites you select
+
+Select one provider per HTTPS origin in the popup. That choice persists across pages and restarts. No request goes to another provider on failure. Use the separate review tab to compare models on the same text. Editing the evidence clears prior answers. Provider usage limits and retention policies apply.
+
+After about 1.4 seconds of hovering over a passage, an English-language heuristic chooses the first likely checkable sentence (35–420 characters). Playing video can trigger review without hover via enabled HTML captions or YouTube’s visible caption container. Caption accumulation targets a sentence, 300 characters or 20 seconds. The card shows the most recent reviewed excerpt with playback time. Browser captions may be wrong. Video coverage is sampled. Requests may be skipped while busy. Embedded cross-origin players, hidden tabs, protected streams and custom players without exposed text may not work. No audio is recorded or transcribed.
+
+Use **Capture 3 visible frames** on video, animated graphics or GIFs. This captures the entire visible tab three times about one second apart, including private details. Samples open in an extension tab. Their only analysis option is the local Chrome multimodal Prompt API on compatible devices. Close the review tab when done. These samples cannot establish whether footage is genuine, identify edits reliably or show everything between frames.
+
+The toolbar shows … during an automatic review, AI on completion, or ! on a connection error. No external evidence is fetched for AI by default. The optional Wikipedia setting uses the first English search excerpt for comparison. A search result may be irrelevant. Without it the response identifies what to investigate. No automatic claim of verification is warranted.
 
 ## What the evidence means
 
@@ -26,8 +36,8 @@ The prohibition on false witness (Exodus 20:16) calls for precise attribution. T
 
 The Manifest V3 content script runs on ordinary HTTP and HTTPS pages and frames, including private sites if allowed. Limit access in Chromium’s extension settings as needed. Browser pages, protected stores, PDF viewers, closed shadow trees and text inside images are outside normal inspection. No OCR or audio transcription. Form controls and editable targets are skipped, but surrounding pages can contain sensitive material.
 
-Hover runs locally. Only the enabled preference persists in extension storage. No telemetry. A comparison opens the chosen URL normally and passes the excerpt in memory to the extension in the destination tab. The page itself can observe the highlight. The in-page panel is not a secure browser surface. Never enter secrets. Explicit searches send up to 160 characters and normal connection metadata to the chosen provider. Google queries appear in browser history. Media files are never automatically uploaded.
+By default hover runs locally. Settings persist locally including enabled origins and provider choices. The extension has no Wardeo telemetry or backend. On approved sites automatic mode sends excerpts and instructions through the Mac helper to the selected provider. Optional automatic research sends up to seven terms to Wikipedia and may add its first excerpt to the request. Filters skip some sensitive patterns but cannot ensure confidentiality. A malicious page can influence which content gets sent. Never enable on a site that mixes private and public data. The three-attempt limit spans all automatic reviews in a rolling ten-minute window within a browser session. This is not a billing cap. Manual actions are separate. Request timestamps use session storage. In-memory deduplication may reset when the browser suspends the worker. Disabling stops new submissions, but does not retract previous requests. A comparison opens the chosen URL normally and passes the excerpt in memory to the extension in the destination tab. The page itself can observe the highlight. The in-page panel is not a secure browser surface. Never enter secrets. Explicit searches send up to 160 characters and normal connection metadata to the chosen provider. Google queries appear in browser history. Media files are never automatically uploaded.
 
 ## Development
 
-Run node tests/worker.cjs for local message handling checks. Set LIVE=1 for a Wikipedia request using the public term Madison. Run python tests/browser.py with Playwright and /usr/bin/chromium installed. It serves a loopback fixture and injects the content scripts with simulated Chrome APIs. For release testing, additionally load unpacked, try the toolbar toggle, verify a linked quotation across tabs and test offline lookup failures.
+Run node tests/host.mjs for native framing and simulated Mac registration, node tests/automatic.cjs for routing, node tests/reference.cjs for date checks and node tests/worker.cjs for local message handling checks. Set LIVE=1 for a Wikipedia request using the public term Madison. Run python tests/browser.py with Playwright and /usr/bin/chromium installed. It serves a loopback fixture and injects the content scripts with simulated Chrome APIs. For release testing, additionally load unpacked, try the toolbar toggle, verify a linked quotation across tabs and test offline lookup failures.

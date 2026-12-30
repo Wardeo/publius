@@ -1,6 +1,6 @@
 <!doctype html><meta charset="utf-8">
 <style>
-body{width:275px;margin:0;padding:22px;background:#fcfaf3;color:#163d37;font:14px/1.5 system-ui}
+body{width:325px;margin:0;padding:22px;background:#fcfaf3;color:#163d37;font:14px/1.5 system-ui}
 header,label{display:flex;align-items:center;gap:10px}
 header{font: bold 21px Georgia;letter-spacing:4px}
 label{margin:18px 0 10px;padding:12px;background:#e3eee7;border-radius:9px;font-weight:600}
@@ -8,9 +8,16 @@ input{accent-color:#175147;width:18px;height:18px}
 p{margin:9px 0}summary{cursor:pointer;font-weight:bold}details{padding-top:12px;border-top:1px solid #ccc;font-size:13px}
 </style>
 <header><img src="seal.png" width="36" alt="">PUBLIUS</header>
-<label><input type="checkbox" disabled> Inspect on hover</label>
-<p>Pause over a passage or image. Move onto the <b>P</b> seal or press <b>Alt + Shift + P</b> to hold the evidence open. Press Esc to dismiss.</p>
-<p>Hover stays on this device. Searches send the displayed excerpt to the named service.</p>
+<p><a href="review.html" target="_blank" rel="noopener">AI connections &amp; review ↗</a></p>
+<label><input type="checkbox" disabled> Enable PUBLIUS</label>
+<p>Pause over a passage or image. Move onto the <b>P</b> seal or press <b>Option + Shift + P</b> to hold the evidence open. Press Esc to dismiss.</p>
+<p>Hover stays local unless you enable automatic review below.</p>
+<details open><summary>Automatic review</summary>
+<p id="origin"></p><select id="route" style="width:100%;padding:8px"><option value="">Off for this site</option><option value="codex">ChatGPT via Codex</option><option value="copilot">GitHub Copilot</option></select>
+<p>Applies across visits. Sends selected sentences and playing video captions to this provider, up to 3 requests per 10 minutes across sites. Use on public sites only. Hover for the latest result.</p>
+<label><input type="checkbox" id="research" disabled> Add Wikipedia context</label><p>Optional. Sends up to seven terms from each automatic excerpt to Wikipedia and includes a result in the AI request.</p>
+<p id="state" role="status"></p></details>
+<button id="capture" style="width:100%;padding:9px">Capture 3 visible frames · local only</button><p>Keep this popup open for 2 seconds. Includes all visible tab content. Never sent to a hosted model.</p>
 <details><summary>Our standard of evidence</summary>
 <p>Bear no false witness (Exodus 20:16). Apply the same measure to ourselves and others (Matthew 7:1–5). Examine competing interests (Madison, Federalist No. 10).</p>
 <p>These principles guide our method. We distinguish publisher statements from independent evidence and leave unresolved questions open.</p></details>
