@@ -1,0 +1,16 @@
+digraph G {
+graph [label="01    System boundaries",labelloc=t,fontsize=22,fontname="DejaVu Sans",fontcolor="#143e37",pad=0.3,ranksep=0.55,nodesep=0.25,bgcolor="#fffdf7",rankdir=TB];
+node [shape=box,style="rounded,filled",color="#7fa99a",fillcolor="#e4f0e8",fontname="DejaVu Sans",fontcolor="#143e37",margin="0.18,0.12"];
+edge [fontname="DejaVu Sans",fontsize=11,color="#58786d",fontcolor="#375c53",arrowsize=0.7];
+"Web page" -> "Hover card" [label=" text and media "];
+"Hover card" -> "Service worker" [label=" request "];
+"Toolbar popup" -> "Service worker" [label=" draft or frames "];
+"Service worker" -> "AI review tab" [label=" one-use draft "];
+"Service worker" -> "Native helper" [label=" automatic "];
+"AI review tab" -> "Native helper" [label=" manual "];
+"AI review tab" -> "Gemini Nano" [label=" local "];
+"Codex or Copilot" [fillcolor="#f5deb2",color="#c48f43"];
+"Native helper" -> "Codex or Copilot" [label=" one account "];
+"Wikipedia" [fillcolor="#f5deb2",color="#c48f43"];
+"Service worker" -> "Wikipedia" [label=" optional lookup "];
+}

@@ -1,0 +1,15 @@
+digraph G {
+graph [label="03    Data handling",labelloc=t,fontsize=22,fontname="DejaVu Sans",fontcolor="#143e37",pad=0.3,ranksep=0.55,nodesep=0.25,bgcolor="#fffdf7",rankdir=LR];
+node [shape=box,style="rounded,filled",color="#7fa99a",fillcolor="#e4f0e8",fontname="DejaVu Sans",fontcolor="#143e37",margin="0.18,0.12"];
+edge [fontname="DejaVu Sans",fontsize=11,color="#58786d",fontcolor="#375c53",arrowsize=0.7];
+"Chrome cookies" -> "Popup" [label=" metadata shown "];
+"Resource timing" -> "Popup" [label=" host counts "];
+"Pointer position" -> "Local guide" [label=" movement "];
+"Visible tab" -> "Gemini Nano" [label=" three frames "];
+"Approved passage" -> "Native helper" [label=" text "];
+"Wikipedia" [fillcolor="#f5deb2",color="#c48f43"];
+"Approved passage" -> "Wikipedia" [label=" optional terms "];
+"Selected account" [fillcolor="#f5deb2",color="#c48f43"];
+"Native helper" -> "Selected account" [label=" review prompt "];
+"Site preferences" -> "Chrome local storage" [label=" settings only "];
+}

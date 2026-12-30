@@ -1,0 +1,16 @@
+digraph G {
+graph [label="02    Automatic review",labelloc=t,fontsize=22,fontname="DejaVu Sans",fontcolor="#143e37",pad=0.3,ranksep=0.55,nodesep=0.25,bgcolor="#fffdf7",rankdir=TB];
+node [shape=box,style="rounded,filled",color="#7fa99a",fillcolor="#e4f0e8",fontname="DejaVu Sans",fontcolor="#143e37",margin="0.18,0.12"];
+edge [fontname="DejaVu Sans",fontsize=11,color="#58786d",fontcolor="#375c53",arrowsize=0.7];
+"Dwell or captions" -> "Check eligibility" [label=" short excerpt "];
+"Check eligibility" -> "Skip" [label=" unapproved or sensitive "];
+"Check eligibility" -> "Cache and quota" [label=" eligible "];
+"Cache and quota" -> "Skip" [label=" busy or limited "];
+"Cache and quota" -> "Related excerpt" [label=" opt-in search "];
+"Selected provider" [fillcolor="#f5deb2",color="#c48f43"];
+"Cache and quota" -> "Selected provider" [label=" no lookup "];
+"Selected provider" [fillcolor="#f5deb2",color="#c48f43"];
+"Related excerpt" -> "Selected provider" [label=" context "];
+"Selected provider" -> "Hover card" [label=" analysis or error "];
+"Cache and quota" -> "Hover card" [label=" cached answer "];
+}
