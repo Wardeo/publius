@@ -79,3 +79,9 @@ chrome.tabs.query({active:true,currentWindow:true}).then(async ([tab])=>{
     await chrome.storage.local.set({research:prefs});
   };
 });
+const guideToggle=document.querySelector('#guide');
+chrome.storage.local.get({guide:false}).then(({guide})=>{
+  guideToggle.checked=guide;
+  guideToggle.disabled=false;
+});
+guideToggle.onchange=()=>chrome.storage.local.set({guide:guideToggle.checked});

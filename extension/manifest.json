@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "PUBLIUS",
   "description": "Hover to trace sources, inspect disclosures and compare passages with cited pages.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "minimum_chrome_version": "114",
   "icons": {"128":"seal.png"},
   "action":{"default_popup":"popup.html","default_icon":"seal.png"},
@@ -13,6 +13,6 @@
   "content_scripts":[{
     "matches":["http://*/*","https://*/*"],
     "all_frames":true,
-    "js":["evidence.js","automatic.js","lens.js"]
+    "js":["evidence.js","automatic.js","lens.js","guide.js"]
   }]
 }

@@ -1,4 +1,4 @@
-# PUBLIUS 0.2 · Chrome on macOS
+# PUBLIUS 0.3 · Chrome on macOS
 
 This is an unpacked development build. Keep the extracted folder in a stable, trusted location. No Wardeo login or API key is needed.
 

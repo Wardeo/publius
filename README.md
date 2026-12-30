@@ -41,3 +41,7 @@ By default hover runs locally. Settings persist locally including enabled origin
 ## Development
 
 Run node tests/host.mjs for native framing and simulated Mac registration, node tests/automatic.cjs for routing, node tests/reference.cjs for date checks and node tests/worker.cjs for local message handling checks. Set LIVE=1 for a Wikipedia request using the public term Madison. Run python tests/browser.py with Playwright and /usr/bin/chromium installed. It serves a loopback fixture and injects the content scripts with simulated Chrome APIs. For release testing, additionally load unpacked, try the toolbar toggle, verify a linked quotation across tabs and test offline lookup failures.
+
+## Optional reading guide
+
+Enable Show animated reading guide in the popup. Click the guide to switch corners. He hides in fullscreen, respects reduced motion and never sends pointer positions off-device.
