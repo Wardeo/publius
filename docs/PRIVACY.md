@@ -3,11 +3,11 @@
 | Information | Where it travels | Lifetime and controls |
 |---|---|---|
 | Pointer position and guide motion | Local content script | Volatile, disabled by default for guide |
-| Enabled sites, provider names and feature settings | chrome.storage.local | Persists until changed or extension data cleared |
+| Enabled sites, provider names and feature settings | chrome.storage.local, readable only by the extension's own pages and worker | Persists until changed or extension data cleared. Site approvals clear when native messaging permission is withdrawn |
 | Automatic attempt timestamps | chrome.storage.session | Rolling window within browser session |
 | Draft text or three screenshots | Worker memory to extension review page | One-use ID, worker expiry about 15 seconds. Close review tab to dismiss |
 | Comparison text | Worker to matching new tab | 30-second eligibility, tab close or worker suspension can clear state |
-| Automatic excerpts and answers | In-memory worker cache and page elements, selected provider | Cache eligibility ten minutes. Cleanup on subsequent requests. Provider retention varies |
+| Automatic excerpts and answers | In-memory worker cache and page elements, selected provider | Cache eligibility ten minutes. Cleared on any consent change. Provider retention varies |
 | Manual investigation | Wikipedia, Google Fact Check Explorer, clicked destinations, clipboard or selected AI | Depends on explicit action. Browser history and clipboard may persist |
 | Cookies | Chrome provides complete matching cookie objects to the popup | UI uses metadata only. Access permissions can persist. Revoke in popup or Chrome |
 | Other hosts | Page resource buffer to popup | Snapshot of counts by hostname, including possible cached resources |
