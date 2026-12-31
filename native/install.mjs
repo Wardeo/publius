@@ -11,16 +11,34 @@ const name = 'org.wardeo.publius';
 const file = path.join(folder,name+'.json');
 const launcher = path.join(folder,name);
 const origin = 'chrome-extension://'+id+'/';
-if (fs.existsSync(file) && !JSON.parse(fs.readFileSync(file)).allowed_origins.includes(origin))
-  throw Error('A different extension ID is registered. Uninstall that registration first.');
+if (fs.existsSync(file)) {
+  let owners;
+  try {owners=JSON.parse(fs.readFileSync(file)).allowed_origins;} catch {}
+  if (!Array.isArray(owners)) throw Error('The existing registration is unreadable. Inspect and delete '+file);
+  if (!owners.includes(origin)) throw Error('A different extension ID is registered. Uninstall that registration first.');
+}
 if (process.argv.includes('--remove')) {
   for (const item of [file,launcher]) fs.rmSync(item,{force:true});
+  console.log('Removed the registration for '+origin);
 } else {
   const quote = s => "'"+s.replaceAll("'","'\\''")+"'";
   const host = fileURLToPath(new URL('./host.mjs',import.meta.url));
-  fs.mkdirSync(folder,{recursive:true});
-  fs.writeFileSync(launcher,'#!/bin/sh\nexec '+quote(process.execPath)+' '+quote(host)+' "$@"\n',{mode:0o700});
-  fs.writeFileSync(file, JSON.stringify({name,description:'PUBLIUS local review',type:'stdio',
-    path:launcher,allowed_origins:[origin]},null,2),{mode:0o600});
+  // Chrome will run these files as you. Nobody else may be able to change them.
+  for (const item of [host,path.join(path.dirname(host),'instructions.txt'),path.dirname(host)]) {
+    const {mode,uid} = fs.statSync(item);
+    if (mode & 0o022 || uid !== process.getuid())
+      throw Error('Other accounts can change '+item+'. Fix its owner and run chmod go-w on it first.');
+  }
+  // Rename into place so neither an old mode nor a planted link survives.
+  const put = (target,text,mode) => {
+    const draft = target+'.'+process.pid+'.tmp';
+    fs.writeFileSync(draft,text,{mode,flag:'wx'});
+    fs.chmodSync(draft,mode);
+    fs.renameSync(draft,target);
+  };
+  fs.mkdirSync(folder,{recursive:true,mode:0o700});
+  put(launcher,'#!/bin/sh\nexec '+quote(process.execPath)+' '+quote(host)+' "$@"\n',0o700);
+  put(file,JSON.stringify({name,description:'PUBLIUS local review',type:'stdio',
+    path:launcher,allowed_origins:[origin]},null,2),0o600);
   console.log('Registered for '+origin);
 }
