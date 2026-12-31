@@ -100,6 +100,15 @@ esac
   fs.chmodSync(path.join(code,'host.mjs'),0o666);
   assert.equal(installer(id),1);
   fs.chmodSync(path.join(code,'host.mjs'),0o644);
+  fs.mkdirSync(path.join(code,'node_modules/sdk'),{recursive:true,mode:0o755});
+  fs.writeFileSync(path.join(code,'node_modules/sdk/index.js'),'');
+  fs.chmodSync(path.join(code,'node_modules/sdk/index.js'),0o666);
+  assert.equal(installer(id),1);
+  fs.chmodSync(path.join(code,'node_modules/sdk/index.js'),0o644);
+  assert.equal(installer(id),0);
+  fs.chmodSync(scratch,0o777);
+  assert.equal(installer(id),1);
+  fs.chmodSync(scratch,0o700);
   assert.equal(installer(id,'--remove'),0);
   assert.deepEqual(fs.readdirSync(folder),[]);
   console.log('Simulated Mac registration, ID isolation, file safety and removal passed');

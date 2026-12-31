@@ -113,11 +113,19 @@ const within=(promise,ms)=>{
   return Promise.race([promise,new Promise((_,no)=>{timer=setTimeout(()=>no(Error('timeout')),ms);})])
     .finally(()=>clearTimeout(timer));
 };
+// Set while a provider holds something that must be cleaned up before the helper exits.
+let release=async()=>{};
 async function copilot(req) {
   const {CopilotClient,RuntimeConnection} = await import('@microsoft/copilot-sdk');
   const client = new CopilotClient({mode:'empty',github:{useLoggedInUser:true},
     runtime:RuntimeConnection.forInProcess({baseDirectory:path.join(os.homedir(),'.copilot')})});
   let session;
+  release = async () => {
+    release = async () => {};
+    // Cleanup problems must not replace a finished review.
+    try { if (session) await within(client.deleteSession(session.sessionId),5000); } catch {}
+    try { await within(client.stop(),5000); } catch {}
+  };
   try {
     await within(client.start(),20000);
     if (!(await within(client.getAuthStatus(),10000)).isAuthenticated) return fail('Use copilot login first.');
@@ -126,12 +134,21 @@ async function copilot(req) {
       permissions:{onRequest:()=>({kind:'denied-by-rules'})},
       hooks:{enableRepositoryHooks:false,enableHostHooks:false},
       state:{infiniteSessions:{enabled:false},enableCrossSessionStore:false,skipEmbeddingRetrieval:true}}),20000);
-    const answer = await session.sendAndWait(req.prompt,90000);
+    await within(session.rpc.tools.initializeAndValidate(),10000);
+    const {tools} = await within(session.rpc.tools.getCurrentMetadata(),10000);
+    if (!Array.isArray(tools) || tools.length) return fail('Copilot could not be limited to text. Nothing was sent.');
+    let breach;
+    const broken = new Promise((_,no)=>{breach=no;});
+    broken.catch(()=>{});
+    session.on(event=>{
+      if (/^(?:tool|external_tool|permission|subagent|skill|mcp_app)\./.test(event.type)) breach(Error('unexpected tool activity'));
+    });
+    const answer = await Promise.race([session.sendAndWait(req.prompt,90000),broken]);
     return answer?.data.content ? {text:plain(answer.data.content).slice(0,LIMIT)} : fail('No review returned.');
-  } finally {
-    try { if (session) await within(client.deleteSession(session.sessionId),5000); }
-    finally { await within(client.stop(),5000); }
-  }
+  } catch (e) {
+    if (e.message==='unexpected tool activity') return fail('Stopped. Copilot tried to use a tool during a text review.');
+    throw e;
+  } finally { await release(); }
 }
 
 export async function handle(req) {
@@ -170,7 +187,7 @@ if (process.argv[1]===fileURLToPath(import.meta.url)) {
     if (!size || size>64000) throw Error();
     const request=JSON.parse(read(size).toString());
     // Chrome holds this pipe open while it wants an answer. Stop work when the caller goes away.
-    const cancel=()=>{running.forEach(stop);process.exit(0);};
+    const cancel=()=>{running.forEach(stop);release().finally(()=>process.exit(0));};
     process.stdin.on('end',cancel).on('error',cancel).resume();
     for (const signal of ['SIGTERM','SIGINT','SIGHUP']) process.on(signal,cancel);
     result=await handle(request);

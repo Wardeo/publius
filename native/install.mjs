@@ -24,10 +24,22 @@ if (process.argv.includes('--remove')) {
   const quote = s => "'"+s.replaceAll("'","'\\''")+"'";
   const host = fileURLToPath(new URL('./host.mjs',import.meta.url));
   // Chrome will run these files as you. Nobody else may be able to change them.
-  for (const item of [host,path.join(path.dirname(host),'instructions.txt'),path.dirname(host)]) {
-    const {mode,uid} = fs.statSync(item);
-    if (mode & 0o022 || uid !== process.getuid())
+  const guard = item => {
+    const {mode,uid} = fs.lstatSync(item);
+    const shared = mode & 0o022 && !(mode & 0o1000);
+    if (![0,process.getuid()].includes(uid) || (shared && !fs.lstatSync(item).isSymbolicLink()))
       throw Error('Other accounts can change '+item+'. Fix its owner and run chmod go-w on it first.');
+  };
+  const code = fs.realpathSync(path.dirname(host));
+  for (let folder=code;;folder=path.dirname(folder)) {
+    guard(folder);
+    if (folder===path.dirname(folder)) break;
+  }
+  for (const item of ['host.mjs','instructions.txt']) guard(path.join(code,item));
+  const modules = path.join(code,'node_modules');
+  if (fs.existsSync(modules)) {
+    guard(modules);
+    for (const item of fs.readdirSync(modules,{recursive:true})) guard(path.join(modules,item));
   }
   // Rename into place so neither an old mode nor a planted link survives.
   const put = (target,text,mode) => {
