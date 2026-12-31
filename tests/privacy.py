@@ -1,9 +1,10 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from chromium import executable
 
 ext=Path(__file__).resolve().parents[1]/'extension'
 with sync_playwright() as pw:
-    b=pw.chromium.launch(executable_path='/usr/bin/chromium')
+    b=pw.chromium.launch(executable_path=executable(pw))
     page=b.new_page()
     page.set_content((ext/'popup.html').read_text().split('<script')[0])
     page.evaluate("""() => {
@@ -34,15 +35,16 @@ with sync_playwright() as pw:
     assert page.evaluate('saved.psychology')
     page.set_content('<p>Act now before it’s too late. Nobody really knows.</p>')
     page.evaluate("""() => {
-      chrome.storage.onChanged={addListener:f=>window.toggle=f};
-      chrome.runtime={sendMessage:async()=>null};
+      window.psychology=false;
+      chrome.runtime={onMessage:{addListener:f=>window.notify=f},
+        sendMessage:async m=>m.settings?{enabled:true,psychology}:null};
       const orig=Element.prototype.attachShadow;
       Element.prototype.attachShadow=function(){return orig.call(this,{mode:'open'})};
     }""")
-    for script in ['evidence.js','automatic.js','language.js','lens.js']:
+    for script in ['settings.js','evidence.js','automatic.js','language.js','lens.js']:
         page.add_script_tag(path=str(ext/script))
     for enabled in [False,True,False]:
-        page.evaluate('(flag)=>toggle({psychology:{newValue:flag}})',enabled)
+        page.evaluate('(flag)=>{psychology=flag;notify({settingsChanged:true},{});}',enabled)
         page.locator('body > p').hover()
         page.keyboard.press('Alt+Shift+p')
         panel=page.locator('section').inner_text(timeout=3000)

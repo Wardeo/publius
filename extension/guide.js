@@ -113,10 +113,9 @@
   }
   for(const event of ['visibilitychange','fullscreenchange']) document.addEventListener(event,refresh);
   reduced.addEventListener('change',refresh);
-  chrome.storage.onChanged.addListener((changes,area)=>{
-    if(area!=='local' || !('guide' in changes || 'enabled' in changes))return;
-    for(const key of Object.keys(prefs)) if(key in changes) prefs[key]=changes[key].newValue;
+  settings.subscribe(({guide,enabled})=>{
+    if(prefs.guide===guide && prefs.enabled===enabled)return;
+    Object.assign(prefs,{guide,enabled});
     refresh();
   });
-  chrome.storage.local.get(prefs).then(values=>{Object.assign(prefs,values);refresh();});
 })();

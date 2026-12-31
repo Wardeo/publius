@@ -1,5 +1,29 @@
 const clean = s => (s || '').replace(/\s+/g,' ').trim();
 const normalize = s => clean(s).toLowerCase().replace(/[“”]/g,'"').replace(/[‘’]/g,"'");
+// Initials and common abbreviations do not end a sentence.
+const sentences = text => text.split(
+  /(?<=[.!?]["”’)]?)(?<!\b(?:[A-Z]|Mr|Mrs|Ms|Dr|Prof|Sen|Rep|Gov|Gen|Lt|Col|Sgt|St|Jr|Sr|No|vs|Inc|Corp|Co|Ltd|Jan|Feb|Mar|Apr|Aug|Sept|Oct|Nov|Dec)\.)\s+/);
+// Text someone is writing, and controls they are using, are never evidence.
+const EDITABLE='label,legend,fieldset,input,textarea,select,button,[contenteditable],[role=textbox],[role=searchbox],[role=combobox],[role=spinbutton]';
+const PRIVATE_FIELD='input[type=password],input[autocomplete*="cc-" i],input[autocomplete*="one-time-code" i],input[autocomplete*="password" i]';
+function editable(el,path=[]) {
+  return document.designMode==='on' || el.isContentEditable || !!el.closest(EDITABLE) ||
+    path.some(node=>node instanceof Element && node.matches(EDITABLE)) ||
+    !!el.querySelector('[contenteditable],[role=textbox],textarea');
+}
+// A visible sign-in or payment field suggests the whole page is private right now.
+function privateField(scope=document) {
+  // Helper frames are often tiny or hidden.
+  if (window!==top && (innerWidth<40 || innerHeight<12)) return false;
+  if (Array.from(scope.querySelectorAll(PRIVATE_FIELD)).some(field=>
+    field.checkVisibility({checkOpacity:true,checkVisibilityCSS:true}))) return true;
+  // Components can hide their fields from the page's own selectors.
+  for (const el of scope.querySelectorAll('*')) {
+    const inner=el.shadowRoot || (el.localName.includes('-') && globalThis.chrome?.dom?.openOrClosedShadowRoot?.(el));
+    if (inner && privateField(inner)) return true;
+  }
+  return false;
+}
 function web(value) {
   try {
     if (!value) return;

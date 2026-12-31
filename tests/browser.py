@@ -2,6 +2,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from threading import Thread
 from pathlib import Path
 from playwright.sync_api import sync_playwright
+from chromium import executable
 from tempfile import TemporaryDirectory
 
 class Page(BaseHTTPRequestHandler):
@@ -18,13 +19,13 @@ server = ThreadingHTTPServer(('127.0.0.1',0),Page)
 Thread(target=server.serve_forever,daemon=True).start()
 ext = Path(__file__).resolve().parents[1]/'extension'
 with TemporaryDirectory() as profile, sync_playwright() as pw:
-    ctx = pw.chromium.launch_persistent_context(profile, executable_path='/usr/bin/chromium')
+    ctx = pw.chromium.launch_persistent_context(profile, executable_path=executable(pw))
     page = ctx.pages[0]
     page.add_init_script('''window.chrome = window.chrome || {};
-    chrome.storage={local:{get:async defaults=>defaults},onChanged:{addListener(){}}};
-    chrome.runtime=chrome.runtime||{sendMessage:async message=>message.lookup?[{title:'Reference',pageid:42,snippet:'Related article'}]:null};''')
+    chrome.runtime={onMessage:{addListener(){}},sendMessage:async message=>message.settings?{enabled:true}:
+      message.lookup?[{title:'Reference',pageid:42,snippet:'Related article'}]:null};''')
     page.goto(f'http://127.0.0.1:{server.server_port}/')
-    for script in ['evidence.js','automatic.js','language.js','lens.js']:
+    for script in ['settings.js','evidence.js','automatic.js','language.js','lens.js']:
         page.add_script_tag(path=str(ext/script))
     def read(tab):
         c = ctx.new_cdp_session(tab)
@@ -54,12 +55,12 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     page.goto('https://news.example/article')
     page.evaluate("""() => {
       window.requests=[];
-      chrome.storage.local.get=async defaults=>({...defaults,sites:{[location.origin]:'codex'}});
       chrome.runtime.sendMessage=async m=>{
+        if (m.settings) return {enabled:true,automatic:true};
         if (m.auto) {requests.push(m.excerpt);return {provider:'Codex',text:'unverified'};}
       };
     }""")
-    for script in ['evidence.js','automatic.js','language.js','lens.js']:
+    for script in ['settings.js','evidence.js','automatic.js','language.js','lens.js']:
         page.add_script_tag(path=str(ext/script))
     page.locator('p').hover()
     page.wait_for_function('requests.length===1',timeout=4000)
@@ -82,10 +83,9 @@ with TemporaryDirectory() as profile, sync_playwright() as pw:
     page.goto('https://www.youtube.com/watch?v=fixture')
     page.evaluate("""() => {
       window.requests=[];
-      chrome.storage.local.get=async defaults=>({...defaults,sites:{[location.origin]:'codex'}});
-      chrome.runtime.sendMessage=async m=>{requests.push(m.excerpt);return {text:'sample'}};
+      chrome.runtime.sendMessage=async m=>{if (m.settings) return {enabled:true,automatic:true};requests.push(m.excerpt);return {text:'sample'}};
     }""")
-    for script in ['evidence.js','automatic.js']:
+    for script in ['settings.js','evidence.js','automatic.js']:
         page.add_script_tag(path=str(ext/script))
     page.evaluate("""() => {
       const v=document.querySelector('video');

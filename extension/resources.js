@@ -11,3 +11,15 @@ if (window===top) chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
   }
   reply({seconds:Math.floor(performance.now()/1000),rows:[...counts].sort((a,b)=>b[1]-a[1])});
 });
+// Every frame can object to sharing or capture. Frames with nothing to report stay silent.
+chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+  if (msg?.anyPrivate && !sender.tab && privateField()) reply(true);
+});
+// Identify this exact document so a capture cannot straddle a navigation.
+if (window===top) {
+  const documentKey=crypto.randomUUID();
+  chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
+    if (!msg?.captureCheck || sender.url!==chrome.runtime.getURL('popup.html')) return;
+    reply({key:documentKey+location.href,visible:!document.hidden});
+  });
+}

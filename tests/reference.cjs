@@ -2,6 +2,10 @@ const assert = require('node:assert/strict');
 const vm = require('node:vm');
 const context = {};
 vm.runInNewContext(require('node:fs').readFileSync('extension/evidence.js','utf8'),context);
+const split = text => Array.from(vm.runInContext('sentences',context)(text));
+assert.deepEqual(split('The U.S. Constitution was signed in 1788. Dr. Rush attended.'),
+  ['The U.S. Constitution was signed in 1788.','Dr. Rush attended.']);
+assert.deepEqual(split('He said “no.” She left! Why?'),['He said “no.”','She left!','Why?']);
 const check = context.reference;
 assert.equal(check('The U.S. Constitution was signed in 1788.').agrees,false);
 assert.equal(check('The U.S. Constitution was signed on September 17, 1787.').agrees,true);

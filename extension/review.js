@@ -50,7 +50,7 @@ async function native(action) {
     throw Error('Local helper unavailable. Check installation and extension ID in setup.');
   }
   if (!response?.text) throw Error(response?.error || 'No response from Codex.');
-  return response.text;
+  return response.text.slice(0,6000);
 }
 async function local() {
   if (!globalThis.LanguageModel) throw Error('Chrome’s Prompt API is unavailable. Try copying the prompt.');

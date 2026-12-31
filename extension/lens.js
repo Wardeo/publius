@@ -58,7 +58,7 @@
     const box=host.getBoundingClientRect();
     place(box.left,box.top);
   }
-  document.addEventListener('publius-review-ready',displayReview);
+  automatic.onReady(displayReview);
   function close() {
     automatic.cancel();
     insight=null;
@@ -88,7 +88,7 @@
     return card;
   }
   function show(x,y) {
-    if (!target?.isConnected || pinned) return;
+    if (!target?.isConnected || pinned || editable(target)) return;
     const d = inspect(target);
     const card = panel(x,y);
     const label = t => node('b',t,card);
@@ -184,10 +184,11 @@
   }
   document.addEventListener('pointermove',e=>{
     if (!enabled || pinned || e.pointerType === "touch" || !e.isTrusted || e.target===host || e.buttons) return;
+    const path=e.composedPath();
     let el = e.target.closest?.('img,video,audio,canvas,svg,p,li,blockquote,figcaption,h1,h2,h3,h4,h5,h6,td,pre,a,span,div');
     if (el?.closest('.ytp-caption-window-container')) el=el.closest('.html5-video-player')?.querySelector('video') || el;
     if (el?.matches("span,a")) el = el.closest("p,li,blockquote,figcaption,h1,h2,h3,td") || el;
-    if (!el || el.isContentEditable || el.closest('form,input,textarea,button,[role=textbox],[contenteditable]') ||
+    if (!el || editable(el,path) ||
         (!el.matches('img,video,audio,canvas,svg') && (el.childElementCount>24 || el.textContent.length>5000 || !clean(el.textContent)))) {
       close(); return;
     }
@@ -197,6 +198,7 @@
     timer = setTimeout(()=>focus(...last),430);
   },true);
   document.addEventListener('keydown',e=>{
+    if (!e.isTrusted) return;
     if (e.key==='Escape') close();
     if (enabled && e.altKey && e.shiftKey && e.code==='KeyP' && last && !pinned) {
       clearTimeout(timer);
@@ -206,14 +208,13 @@
   },true);
   document.addEventListener('pointerdown',e=>{if(e.target!==host) close()},true);
   window.addEventListener('scroll',()=>{if(!pinned) close()},{passive:true});
-  chrome.storage.onChanged.addListener(changes=>{
-    if (changes.psychology) { psychology=!!changes.psychology.newValue; close(); }
-    if (changes.enabled) { enabled = changes.enabled.newValue; close(); }
-  });
-  chrome.storage.local.get({enabled:true,psychology:false}).then(async settings=>{
-    enabled = settings.enabled;
-    psychology = settings.psychology;
-    if (!enabled || window !== top) return;
+  let compared=false;
+  settings.subscribe(async value=>{
+    if (enabled!==value.enabled || psychology!==value.psychology) close();
+    enabled = value.enabled;
+    psychology = value.psychology;
+    if (!enabled || window !== top || compared) return;
+    compared = true;
     const item = await chrome.runtime.sendMessage({check:true});
     if (!item) return;
     const found = normalize(document.body.innerText).includes(normalize(item.text));

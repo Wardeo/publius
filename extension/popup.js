@@ -44,14 +44,22 @@ capture.onclick=async()=>{
   try {
     const active=async()=> (await chrome.tabs.query({active:true,currentWindow:true}))[0];
     const tab=await active();
-    if (!/^https?:/.test(tab.url)) throw Error();
+    if (!/^https?:/.test(tab.url) || tab.incognito) throw Error();
+    // Check on both sides of every capture. A frame from any other page is discarded.
+    let key;
+    const check=async()=>{
+      const now=await active();
+      const page=await chrome.tabs.sendMessage(tab.id,{captureCheck:true},{frameId:0});
+      if (await chrome.tabs.sendMessage(tab.id,{anyPrivate:true})) throw Error('A sign-in or payment field is visible. Nothing was captured.');
+      if (now?.id!==tab.id || !page.visible || page.key!==(key??=page.key)) throw Error('The page changed. Nothing was kept.');
+    };
     const frames=[];
     for (let i=0;i<3;i++) {
       if (i) await new Promise(r=>setTimeout(r,1000));
-      const current=await active();
-      if (current.id!==tab.id || current.url!==tab.url) throw Error();
+      await check();
       capture.textContent='Capturing '+(i+1)+' of 3…';
       const data=await chrome.tabs.captureVisibleTab(tab.windowId,{format:'jpeg',quality:85});
+      await check();
       const image=new Image();
       image.src=data;
       await image.decode();
@@ -62,7 +70,8 @@ capture.onclick=async()=>{
       frames.push(canvas.toDataURL('image/jpeg',0.84));
     }
     await chrome.runtime.sendMessage({frame:frames});
-  } catch {capture.textContent='Capture unavailable · retry';}
+    capture.textContent='Captured';
+  } catch (e) {capture.textContent=/^(?:A sign-in|The page)/.test(e.message) ? e.message : 'Capture unavailable · reload the page and retry';}
   finally {capture.disabled=false;}
 };
 const research=document.querySelector('#research');

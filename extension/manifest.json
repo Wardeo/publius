@@ -2,18 +2,21 @@
   "manifest_version": 3,
   "name": "PUBLIUS",
   "description": "Hover to trace sources, inspect disclosures and compare passages with cited pages.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "minimum_chrome_version": "114",
+  "incognito": "not_allowed",
   "icons": {"128":"seal.png"},
   "action":{"default_popup":"popup.html","default_icon":"seal.png"},
   "permissions":["storage","activeTab"],
   "optional_permissions":["nativeMessaging","cookies"],
   "optional_host_permissions":["https://*/*","http://*/*"],
-  "host_permissions":["https://en.wikipedia.org/*"],
+  "content_security_policy":{
+    "extension_pages":"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src https://en.wikipedia.org; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+  },
   "background":{"service_worker":"worker.js"},
   "content_scripts":[{
     "matches":["http://*/*","https://*/*"],
     "all_frames":true,
-    "js":["evidence.js","automatic.js","language.js","lens.js","resources.js","guide.js"]
+    "js":["settings.js","evidence.js","automatic.js","language.js","lens.js","resources.js","guide.js"]
   }]
 }
